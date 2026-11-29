@@ -37,7 +37,7 @@ const TIMELINE: { year: string; title: string; desc: string; tags: string[]; act
 
 const EXPERIENCES = [
   {
-    role: 'Technical and Creative Intern',
+    role: 'Applied AI Research Engineer Intern',
     company: 'Regacore',
     duration: 'JUN 2026 — PRESENT',
     desc: 'Biomarker research platform for longevity and healthcare. Built S3-backed PDF storage and backend authentication, and ML pipelines that track biomarkers.',
