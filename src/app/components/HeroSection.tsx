@@ -82,14 +82,17 @@ export function HeroSection() {
             animate={{ clipPath: 'inset(0% 0% 0% 0% round 22px)' }}
             transition={{ duration: 1.2, delay: 0.2, ease: EASE }}
           >
-            <motion.img
-              src="/dev_mehta_profile.jpg"
-              alt="Dev Mehta, smiling, outdoors among trees"
-              width={800}
-              height={920}
-              style={{ y: photoY, scale: photoScale }}
-              onError={e => { e.currentTarget.style.display = 'none'; }}
-            />
+            <motion.picture style={{ y: photoY, scale: photoScale }}>
+              <source srcSet="/dev_mehta_profile.avif" type="image/avif" />
+              <source srcSet="/dev_mehta_profile.webp" type="image/webp" />
+              <img
+                src="/dev_mehta_profile.jpg"
+                alt="Dev Mehta"
+                width={900}
+                height={900}
+                onError={e => { (e.currentTarget.closest('picture') as HTMLElement).style.display = 'none'; }}
+              />
+            </motion.picture>
             <figcaption>
               <strong>SRM IST, B.Tech CSE ’27</strong>
               <span className="tnum">CGPA 9.86, Rank 1</span>

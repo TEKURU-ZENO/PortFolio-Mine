@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 
 const NAV_LINKS = [
   { label: 'Focus',    id: 'focus'    },
@@ -12,6 +13,9 @@ export function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const onHome = pathname === '/';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -20,8 +24,9 @@ export function NavBar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Highlight the section currently crossing the upper third of the viewport.
+  // Highlight the section crossing the upper third of the viewport (home only).
   useEffect(() => {
+    if (!onHome) { setActive(null); return; }
     const sections = [...NAV_LINKS.map(l => l.id), 'contact']
       .map(id => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
@@ -31,7 +36,7 @@ export function NavBar() {
     );
     sections.forEach(s => io.observe(s));
     return () => io.disconnect();
-  }, []);
+  }, [onHome]);
 
   useEffect(() => {
     if (!open) return;
@@ -40,13 +45,24 @@ export function NavBar() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // On home, scroll to the section; off home, route back to it.
+  const go = (id: string) => (e: React.MouseEvent) => {
+    setOpen(false);
+    if (onHome) {
+      e.preventDefault();
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate(`/#${id}`);
+    }
+  };
+
   const links = NAV_LINKS.map(link => (
     <a
       key={link.id}
-      href={`#${link.id}`}
+      href={`/#${link.id}`}
       className="nav-link"
       aria-current={active === link.id ? 'true' : undefined}
-      onClick={() => setOpen(false)}
+      onClick={go(link.id)}
     >
       {link.label}
     </a>
@@ -55,15 +71,15 @@ export function NavBar() {
   return (
     <header className={`nav${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}`}>
       <nav className="container nav-inner" aria-label="Primary">
-        <a href="#top" className="nav-logo" onClick={() => setOpen(false)}>
+        <Link to="/" className="nav-logo" onClick={() => setOpen(false)}>
           <i aria-hidden="true" /> Dev Mehta
-        </a>
+        </Link>
 
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <div className="nav-links">{links}</div>
           <div className="nav-actions">
             <a href="/resume.pdf" download="Dev_Mehta_Resume.pdf" className="btn btn--ghost btn--sm">Resume</a>
-            <a href="#contact" className="btn btn--primary btn--sm">Get in touch</a>
+            <a href="/#contact" className="btn btn--primary btn--sm" onClick={go('contact')}>Get in touch</a>
           </div>
           <button
             type="button"
@@ -84,7 +100,7 @@ export function NavBar() {
 
       <div id="nav-sheet" className="nav-sheet">
         {links}
-        <a href="#contact" className="btn btn--primary" onClick={() => setOpen(false)}>Get in touch</a>
+        <a href="/#contact" className="btn btn--primary" onClick={go('contact')}>Get in touch</a>
         <a href="/resume.pdf" download="Dev_Mehta_Resume.pdf" className="btn btn--ghost">Download resume</a>
       </div>
     </header>
